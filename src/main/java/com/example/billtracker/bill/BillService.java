@@ -1,0 +1,105 @@
+package com.example.billtracker.bill;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.billtracker.bill.BillDtos.BillRequest;
+import com.example.billtracker.bill.BillDtos.BillResponse;
+import com.example.billtracker.bill.BillDtos.PaymentResponse;
+
+@Service
+@Transactional
+public class BillService {
+
+    private final BillRepository bills;
+    private final PaymentRepository payments;
+    private final Clock clock;
+
+    public BillService(BillRepository bills, PaymentRepository payments, Clock clock) {
+        this.bills = bills;
+        this.payments = payments;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<BillResponse> list() {
+        LocalDate today = today();
+        return bills.findByActiveTrueOrderByDueDateAsc().stream()
+                .map(b -> toResponse(b, today))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public BillResponse get(Long id) {
+        return toResponse(find(id), today());
+    }
+
+    public BillResponse create(BillRequest request) {
+        Bill bill = new Bill(request.name(), request.amount(), request.dueDate(), request.repeatRule());
+        return toResponse(bills.save(bill), today());
+    }
+
+    public BillResponse update(Long id, BillRequest request) {
+        Bill bill = find(id);
+        bill.setName(request.name());
+        bill.setAmount(request.amount());
+        bill.setDueDate(request.dueDate());
+        bill.setAnchorDay(request.dueDate().getDayOfMonth());
+        bill.setRepeatRule(request.repeatRule());
+        // No save() needed: the entity is "managed", so changes are written when the transaction commits.
+        return toResponse(bill, today());
+    }
+
+    public void delete(Long id) {
+        Bill bill = find(id);
+        payments.deleteByBill_Id(id);
+        bills.delete(bill);
+    }
+
+    /**
+     * Records a payment and moves the bill to its next due date.
+     * One transaction: both changes happen, or neither does.
+     */
+    public BillResponse markPaid(Long id) {
+        Bill bill = find(id);
+        if (!bill.isActive()) {
+            throw new IllegalStateException("Bill " + id + " is already completed");
+        }
+        LocalDate today = today();
+        payments.save(new Payment(bill, today, bill.getAmount()));
+
+        if (bill.getRepeatRule() == RepeatRule.NONE) {
+            bill.setActive(false);
+        } else {
+            bill.setDueDate(Schedule.nextDueDate(bill.getDueDate(), bill.getRepeatRule(), bill.getAnchorDay()));
+        }
+        return toResponse(bill, today);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> payments(Long id) {
+        find(id); // 404 if the bill does not exist
+        return payments.findByBill_IdOrderByPaidOnDescIdDesc(id).stream()
+                .map(p -> new PaymentResponse(p.getId(), p.getPaidOn(), p.getAmount()))
+                .toList();
+    }
+
+    private Bill find(Long id) {
+        return bills.findById(id)
+                .orElseThrow(() -> new NotFoundException("Bill " + id + " not found"));
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(clock);
+    }
+
+    private static BillResponse toResponse(Bill b, LocalDate today) {
+        return new BillResponse(
+                b.getId(), b.getName(), b.getAmount(), b.getDueDate(),
+                b.getRepeatRule(), b.isActive(), BillStatus.of(b.getDueDate(), today));
+    }
+}
