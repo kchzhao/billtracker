@@ -19,6 +19,24 @@ import com.example.billtracker.bill.BillDtos.PaymentResponse;
 
 import jakarta.validation.Valid;
 
+/*
+@RestController means this class handles web requests, and what its methods return is converted to JSON.
+@RequestMapping("/api/bills") sets the base path for every method inside.
+Constructor injection: public BillController(BillService service). You never write new BillService().
+Spring creates the service and passes it in. This is called dependency injection, and it’s one of the most
+important Spring ideas to know for interviews.
+Method annotations link an HTTP method and path to Java code:
+@GetMapping on list() handles GET /api/bills
+@GetMapping("/{id}") handles GET /api/bills/5, and @PathVariable Long id captures the 5
+@PostMapping with @ResponseStatus(CREATED) handles POST /api/bills and replies 201
+@DeleteMapping replies 204 No Content
+@Valid @RequestBody BillRequest request: @RequestBody converts the JSON into a BillRequest, and @Valid runs
+ the validation rules. If they fail, the method never runs, and the error goes to the exception handler.
+POST /{id}/pay uses POST rather than PUT because paying is an action that creates a payment, not an update
+ of the bill’s fields.
+The controller is deliberately thin. It contains no business rules and delegates everything to BillService.
+
+ */
 @RestController
 @RequestMapping("/api/bills")
 public class BillController {

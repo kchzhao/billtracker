@@ -8,7 +8,20 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
+/*
+@RestControllerAdvice applies to every controller in the app.
+@ExceptionHandler(NotFoundException.class) means: whenever this exception is thrown anywhere,
+ run this method and use its result as the response.
+ProblemDetail is Spring’s standard error format, with a status and a detail message.
+The three handlers map exceptions to HTTP status codes:
+NotFoundException gives 404
+IllegalStateException gives 409 Conflict (for example, paying a completed bill)
+MethodArgumentNotValidException gives 400, with a map of field name to error message
+Without this class, clients would get an unhelpful 500 error.
+One weakness: it catches every IllegalStateException in the app, including ones thrown by libraries.
+A better design is a custom exception such as BillAlreadyPaidException. That is a good small improvement
+to make yourself later.
+ */
 /** Turns exceptions into clean JSON error responses (RFC 7807 "problem details"). */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
