@@ -2,6 +2,7 @@ package com.example.billtracker.bill;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -20,7 +21,7 @@ import com.example.billtracker.bill.BillDtos.BillResponse;
 import com.example.billtracker.bill.BillDtos.PaymentResponse;
 
 import jakarta.validation.Valid;
-
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/bills")
 public class BillController {

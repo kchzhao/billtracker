@@ -31,7 +31,7 @@ A mobile-friendly web app and REST API for tracking recurring bills. Add a bill 
 | Frontend | Plain HTML, CSS and JavaScript, served by the Spring Boot app |
 
 ## Run it locally
-
+API docs: http://localhost:8080/swagger-ui.html
 You need JDK 21 and Docker.
 
 ```bash
@@ -84,7 +84,7 @@ Authenticated requests send `Authorization: Bearer <token>`.
 - [x] Accounts, JWT login, per-user data
 - [x] Mobile-friendly web interface
 - [x] Continuous integration with GitHub Actions
-- [ ] API documentation (OpenAPI / Swagger)
+- [x] API documentation (OpenAPI / Swagger)
 - [ ] Docker image and online deployment over HTTPS
 - [ ] Email reminders before due dates
 - [ ] Income tracking and a "safe to spend" number
