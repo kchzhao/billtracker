@@ -41,4 +41,8 @@ jobs:
           exit 1
 
       - name: Build and run all tests
+        env:
+          # GitHub's machines are thrown away after each run, so Testcontainers' cleanup helper
+          # (Ryuk) isn't needed. Skipping it also avoids another Docker Hub download.
+          TESTCONTAINERS_RYUK_DISABLED: "true"
         run: ./mvnw -B clean verify
