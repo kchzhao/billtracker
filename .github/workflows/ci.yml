@@ -20,6 +20,15 @@ jobs:
           java-version: '21'
           cache: maven # re-uses downloaded libraries, so later runs are faster
 
+      - name: Download the test database image (retry if Docker Hub is flaky)
+        run: |
+          for attempt in 1 2 3; do
+            docker pull postgres:16 && exit 0
+            echo "Download failed, retrying in 20 seconds..."
+            sleep 20
+          done
+          exit 1
+
       # The runner has Docker, so the Testcontainers integration tests work here too.
       - name: Build and run all tests
         run: ./mvnw -B clean verify
