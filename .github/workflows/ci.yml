@@ -9,26 +9,36 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # fail clearly instead of hanging for a long time
     steps:
       - name: Get the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven # re-uses downloaded libraries, so later runs are faster
 
-      - name: Download the test database image (retry if Docker Hub is flaky)
+      # The integration tests start a PostgreSQL container (Testcontainers).
+      # Docker Hub sometimes refuses downloads from GitHub's shared machines,
+      # so download the image first, retry, and fall back to Google's public mirror.
+      - name: Download the test database image
         run: |
           for attempt in 1 2 3; do
-            docker pull postgres:16 && exit 0
-            echo "Download failed, retrying in 20 seconds..."
+            if timeout 120 docker pull postgres:16; then
+              exit 0
+            fi
+            echo "Docker Hub download failed (attempt $attempt), trying the mirror..."
+            if timeout 120 docker pull mirror.gcr.io/library/postgres:16; then
+              docker tag mirror.gcr.io/library/postgres:16 postgres:16
+              exit 0
+            fi
+            echo "Mirror failed too, retrying in 20 seconds..."
             sleep 20
           done
           exit 1
 
-      # The runner has Docker, so the Testcontainers integration tests work here too.
       - name: Build and run all tests
         run: ./mvnw -B clean verify
