@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bill Tracker</title>
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bills">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="app"></main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="bill-dialog" aria-labelledby="dialog-title">
+    <form id="bill-form">
+      <h2 id="dialog-title">Add a bill</h2>
+
+      <label for="bill-name">Name</label>
+      <input id="bill-name" type="text" maxlength="100" required autocomplete="off" placeholder="e.g. Internet">
+
+      <label for="bill-amount">Amount</label>
+      <input id="bill-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0.00">
+
+      <label for="bill-due">Due date</label>
+      <input id="bill-due" type="date" required>
+
+      <label for="bill-repeat">Repeats</label>
+      <select id="bill-repeat">
+        <option value="MONTHLY">Monthly</option>
+        <option value="WEEKLY">Weekly</option>
+        <option value="QUARTERLY">Every 3 months</option>
+        <option value="YEARLY">Yearly</option>
+        <option value="NONE">One time</option>
+      </select>
+
+      <p id="bill-error" class="form-error" role="alert"></p>
+
+      <div class="dialog-actions">
+        <button type="button" id="bill-cancel" class="btn ghost">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

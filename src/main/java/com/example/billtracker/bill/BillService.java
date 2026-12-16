@@ -26,25 +26,25 @@ public class BillService {
     }
 
     @Transactional(readOnly = true)
-    public List<BillResponse> list() {
+    public List<BillResponse> list(Long userId) {
         LocalDate today = today();
-        return bills.findByActiveTrueOrderByDueDateAsc().stream()
+        return bills.findByUserIdAndActiveTrueOrderByDueDateAsc(userId).stream()
                 .map(b -> toResponse(b, today))
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public BillResponse get(Long id) {
-        return toResponse(find(id), today());
+    public BillResponse get(Long userId, Long id) {
+        return toResponse(find(userId, id), today());
     }
 
-    public BillResponse create(BillRequest request) {
-        Bill bill = new Bill(request.name(), request.amount(), request.dueDate(), request.repeatRule());
+    public BillResponse create(Long userId, BillRequest request) {
+        Bill bill = new Bill(userId, request.name(), request.amount(), request.dueDate(), request.repeatRule());
         return toResponse(bills.save(bill), today());
     }
 
-    public BillResponse update(Long id, BillRequest request) {
-        Bill bill = find(id);
+    public BillResponse update(Long userId, Long id, BillRequest request) {
+        Bill bill = find(userId, id);
         bill.setName(request.name());
         bill.setAmount(request.amount());
         bill.setDueDate(request.dueDate());
@@ -54,8 +54,8 @@ public class BillService {
         return toResponse(bill, today());
     }
 
-    public void delete(Long id) {
-        Bill bill = find(id);
+    public void delete(Long userId, Long id) {
+        Bill bill = find(userId, id);
         payments.deleteByBill_Id(id);
         bills.delete(bill);
     }
@@ -64,8 +64,8 @@ public class BillService {
      * Records a payment and moves the bill to its next due date.
      * One transaction: both changes happen, or neither does.
      */
-    public BillResponse markPaid(Long id) {
-        Bill bill = find(id);
+    public BillResponse markPaid(Long userId, Long id) {
+        Bill bill = find(userId, id);
         if (!bill.isActive()) {
             throw new IllegalStateException("Bill " + id + " is already completed");
         }
@@ -81,15 +81,17 @@ public class BillService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentResponse> payments(Long id) {
-        find(id); // 404 if the bill does not exist
+    public List<PaymentResponse> payments(Long userId, Long id) {
+        find(userId, id); // 404 if the bill does not exist OR belongs to someone else
         return payments.findByBill_IdOrderByPaidOnDescIdDesc(id).stream()
                 .map(p -> new PaymentResponse(p.getId(), p.getPaidOn(), p.getAmount()))
                 .toList();
     }
 
-    private Bill find(Long id) {
-        return bills.findById(id)
+    // Someone else's bill looks exactly like a bill that doesn't exist (404, not 403),
+    // so nobody can discover which bill ids exist.
+    private Bill find(Long userId, Long id) {
+        return bills.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new NotFoundException("Bill " + id + " not found"));
     }
 

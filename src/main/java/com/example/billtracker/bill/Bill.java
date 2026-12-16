@@ -37,14 +37,20 @@ A primitive long can’t be null.
 BigDecimal is Java’s exact decimal type, and precision = 12, scale = 2 means up to 12 digits in total,
 2 of them after the decimal point (up to 9,999,999,999.99). double can’t hold 0.10 exactly, which is
 why money never uses it.
-
  */
+
+    // The owner. Set once when the bill is created and never changed (updatable = false).
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private Long userId;
+
     @Column(nullable = false, length = 100)
     private String name;
+
 
     // BigDecimal (never double) for money.
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
+
 /*
 dueDate is stored as a database date. Hibernate converts the Java name dueDate to the column name
 due_date automatically.
@@ -64,12 +70,12 @@ EnumType.STRING saves the enum as text ("MONTHLY"). The alternative, ORDINAL, sa
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RepeatRule repeatRule;
+
     /*
     A bill is active until it’s completed (a one-time bill that has been paid). = true is the default for new bills.
      */
     @Column(nullable = false)
     private boolean active = true;
-
     /*
     The empty protected constructor exists because Hibernate needs to create blank Bill objects and
     fill them from database rows. protected stops your own code from using it by accident.
@@ -82,7 +88,8 @@ removes the ambiguity.
         // required by JPA
     }
 
-    public Bill(String name, BigDecimal amount, LocalDate dueDate, RepeatRule repeatRule) {
+    public Bill(Long userId, String name, BigDecimal amount, LocalDate dueDate, RepeatRule repeatRule) {
+        this.userId = userId;
         this.name = name;
         this.amount = amount;
         this.dueDate = dueDate;
@@ -94,7 +101,8 @@ The rest of the file is getters and setters, plain methods that read (getName) a
 a private field. Fields are private so other code goes through methods, which lets you add checks
 later. There’s no setId, because the database owns the id.
  */
-    public Long getId() { return id; }
+public Long getId() { return id; }
+    public Long getUserId() { return userId; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public BigDecimal getAmount() { return amount; }
@@ -108,3 +116,4 @@ later. There’s no setId, because the database owns the id.
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
 }
+
