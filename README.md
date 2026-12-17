@@ -1,12 +1,21 @@
 # Bill Tracker
-<p> <img src="docs/bills.png" alt="Bills list" width="280"> <img src="docs/add-bill.png" alt="Add a bill" width="280"> </p>
+
+![CI](https://github.com/kchzhao/billtracker/actions/workflows/ci.yml/badge.svg)
+
+## Live demo
+
+**https://billtracker-q5zj.onrender.com**
+
+This demo runs on a free plan, so it sleeps after 15 minutes without visitors and the first visit after that can take a minute or more to wake up. It's a demo: please use sample data, not real financial information.
+
+API documentation: https://billtracker-q5zj.onrender.com/swagger-ui.html
+
+<p>
+  <img src="docs/bills.png" alt="Bills list" width="280">
+  <img src="docs/add-bill.png" alt="Add a bill" width="280">
+</p>
 
 A mobile-friendly web app and REST API for tracking recurring bills. Add a bill once, mark it paid, and it moves itself to the next due date, with a full payment history.
-
-<!-- Add screenshots to a docs/ folder, then uncomment:
-![Bills list](docs/bills.png)
-![Add a bill](docs/add-bill.png)
--->
 
 ## Features
 
@@ -31,7 +40,7 @@ A mobile-friendly web app and REST API for tracking recurring bills. Add a bill 
 | Frontend | Plain HTML, CSS and JavaScript, served by the Spring Boot app |
 
 ## Run it locally
-API docs: http://localhost:8080/swagger-ui.html
+
 You need JDK 21 and Docker.
 
 ```bash
@@ -40,6 +49,8 @@ docker compose up -d        # starts PostgreSQL
 ```
 
 Open http://localhost:8080, register an account, and add a bill.
+
+API documentation (Swagger UI): http://localhost:8080/swagger-ui.html
 
 The login-token secret has a development default in `application.properties`. For anything beyond local use, set your own with the `JWT_SECRET` environment variable (at least 32 characters).
 
@@ -85,6 +96,6 @@ Authenticated requests send `Authorization: Bearer <token>`.
 - [x] Mobile-friendly web interface
 - [x] Continuous integration with GitHub Actions
 - [x] API documentation (OpenAPI / Swagger)
-- [ ] Docker image and online deployment over HTTPS
+- [x] Docker image and online deployment over HTTPS
 - [ ] Email reminders before due dates
 - [ ] Income tracking and a "safe to spend" number
