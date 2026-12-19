@@ -14,41 +14,97 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <main id="app"></main>
+<main id="app"></main>
 
-  <div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
-  <dialog id="bill-dialog" aria-labelledby="dialog-title">
-    <form id="bill-form">
-      <h2 id="dialog-title">Add a bill</h2>
+<!-- Add a bill -->
+<dialog id="bill-dialog" aria-labelledby="dialog-title">
+  <form id="bill-form">
+    <h2 id="dialog-title">Add a bill</h2>
 
-      <label for="bill-name">Name</label>
-      <input id="bill-name" type="text" maxlength="100" required autocomplete="off" placeholder="e.g. Internet">
+    <label for="bill-name">Name</label>
+    <input id="bill-name" type="text" maxlength="100" required autocomplete="off" placeholder="e.g. Internet">
 
-      <label for="bill-amount">Amount</label>
-      <input id="bill-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0.00">
+    <label for="bill-amount">Amount</label>
+    <input id="bill-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0.00">
 
-      <label for="bill-due">Due date</label>
-      <input id="bill-due" type="date" required>
+    <label for="bill-due">Due date</label>
+    <input id="bill-due" type="date" required>
 
-      <label for="bill-repeat">Repeats</label>
-      <select id="bill-repeat">
-        <option value="MONTHLY">Monthly</option>
-        <option value="WEEKLY">Weekly</option>
-        <option value="QUARTERLY">Every 3 months</option>
-        <option value="YEARLY">Yearly</option>
-        <option value="NONE">One time</option>
-      </select>
+    <label for="bill-repeat">Repeats</label>
+    <select id="bill-repeat">
+      <option value="MONTHLY">Monthly</option>
+      <option value="WEEKLY">Weekly</option>
+      <option value="BIWEEKLY">Every 2 weeks</option>
+      <option value="QUARTERLY">Every 3 months</option>
+      <option value="YEARLY">Yearly</option>
+      <option value="NONE">One time</option>
+    </select>
 
-      <p id="bill-error" class="form-error" role="alert"></p>
+    <p id="bill-error" class="form-error" role="alert"></p>
 
-      <div class="dialog-actions">
-        <button type="button" id="bill-cancel" class="btn ghost">Cancel</button>
-        <button type="submit" class="btn primary">Save</button>
-      </div>
-    </form>
-  </dialog>
+    <div class="dialog-actions">
+      <button type="button" id="bill-cancel" class="btn ghost">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
 
-  <script src="/app.js" defer></script>
+<!-- Update the balance -->
+<dialog id="balance-dialog" aria-labelledby="balance-title">
+  <form id="balance-form">
+    <h2 id="balance-title">Money available now</h2>
+    <p class="muted">Type what you have available today. Marking a bill as Paid takes its amount out of this number, and you can correct it whenever you like. It can be negative if you are overdrawn.</p>
+
+    <label for="balance-input">Amount</label>
+    <input id="balance-input" type="number" inputmode="decimal" step="0.01" required placeholder="0.00">
+
+    <p id="balance-error" class="form-error" role="alert"></p>
+
+    <div class="dialog-actions">
+      <button type="button" id="balance-cancel" class="btn ghost">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Pay schedule -->
+<dialog id="income-dialog" aria-labelledby="income-title">
+  <h2 id="income-title">Pay schedule</h2>
+  <p class="muted">Tell the app when you get paid. It works out your next payday by itself, so you never have to update the date.</p>
+
+  <ul id="income-list" class="income-list"></ul>
+
+  <form id="income-form">
+    <h3>Add a paycheck</h3>
+
+    <label for="income-name">Name</label>
+    <input id="income-name" type="text" maxlength="100" required autocomplete="off" placeholder="e.g. Paycheck">
+
+    <label for="income-amount">Amount</label>
+    <input id="income-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0.00">
+
+    <label for="income-date">A pay date (the next one, or any past one)</label>
+    <input id="income-date" type="date" required>
+
+    <label for="income-repeat">Repeats</label>
+    <select id="income-repeat">
+      <option value="BIWEEKLY">Every 2 weeks</option>
+      <option value="WEEKLY">Weekly</option>
+      <option value="MONTHLY">Monthly</option>
+      <option value="NONE">One time</option>
+    </select>
+
+    <p id="income-error" class="form-error" role="alert"></p>
+
+    <div class="dialog-actions">
+      <button type="button" id="income-close" class="btn ghost">Close</button>
+      <button type="submit" class="btn primary">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js" defer></script>
 </body>
 </html>

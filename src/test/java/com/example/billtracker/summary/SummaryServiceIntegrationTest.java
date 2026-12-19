@@ -21,6 +21,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import com.example.billtracker.auth.User;
 import com.example.billtracker.auth.UserRepository;
 import com.example.billtracker.bill.BillDtos.BillRequest;
+import com.example.billtracker.bill.BillDtos.BillResponse;
 import com.example.billtracker.bill.BillRepository;
 import com.example.billtracker.bill.BillService;
 import com.example.billtracker.bill.NotFoundException;
@@ -102,6 +103,25 @@ class SummaryServiceIntegrationTest {
         assertEquals(2, summary.billsBeforePayday());
         assertEquals(0, new BigDecimal("150.00").compareTo(summary.billsTotal()));
         assertEquals(0, new BigDecimal("750.00").compareTo(summary.safeToSpend()));
+    }
+
+    @Test
+    void payingABillTakesItsAmountOutOfTheBalanceSoSafeToSpendStaysHonest() {
+        LocalDate today = LocalDate.now();
+        summaries.setBalance(anna, new BigDecimal("900.00"));
+        incomeService.create(anna, new IncomeRequest(
+                "Paycheck", new BigDecimal("2000.00"), today.plusDays(10), RepeatRule.BIWEEKLY));
+        BillResponse phone = billService.create(anna, bill("Phone", "100.00", today.plusDays(3)));
+
+        // Before paying: 900 - 100 = 800 is safe to spend.
+        assertEquals(0, new BigDecimal("800.00").compareTo(summaries.summary(anna).safeToSpend()));
+
+        billService.markPaid(anna, phone.id());
+
+        // After paying: the balance is 800, the bill has moved a month ahead, so 800 is still safe.
+        SummaryResponse after = summaries.summary(anna);
+        assertEquals(0, new BigDecimal("800.00").compareTo(after.balance()));
+        assertEquals(0, new BigDecimal("800.00").compareTo(after.safeToSpend()));
     }
 
     @Test

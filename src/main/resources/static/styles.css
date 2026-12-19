@@ -199,3 +199,25 @@ dialog h2 { font-size: 1.2rem; }
 @media (prefers-reduced-motion: reduce) {
   #toast { transition: none; }
 }
+
+/* ---------- safe to spend (add this to the END of styles.css) ---------- */
+.safe { margin-bottom: 16px; }
+.safe .big { font-size: 2.2rem; font-weight: 700; margin: 2px 0; }
+.safe .big.negative { color: var(--danger); }
+.safe p + p { margin-top: 2px; }
+.safe-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+dialog { max-height: 90vh; overflow-y: auto; }
+dialog h3 { margin: 18px 0 0; font-size: 1rem; }
+
+.income-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.income-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.income-item strong { overflow-wrap: anywhere; }

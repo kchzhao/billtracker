@@ -7,6 +7,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.billtracker.auth.User;
+import com.example.billtracker.auth.UserRepository;
 import com.example.billtracker.bill.BillDtos.BillRequest;
 import com.example.billtracker.bill.BillDtos.BillResponse;
 import com.example.billtracker.bill.BillDtos.PaymentResponse;
@@ -17,11 +19,13 @@ public class BillService {
 
     private final BillRepository bills;
     private final PaymentRepository payments;
+    private final UserRepository users;
     private final Clock clock;
 
-    public BillService(BillRepository bills, PaymentRepository payments, Clock clock) {
+    public BillService(BillRepository bills, PaymentRepository payments, UserRepository users, Clock clock) {
         this.bills = bills;
         this.payments = payments;
+        this.users = users;
         this.clock = clock;
     }
 
@@ -61,8 +65,8 @@ public class BillService {
     }
 
     /**
-     * Records a payment and moves the bill to its next due date.
-     * One transaction: both changes happen, or neither does.
+     * Records a payment, takes its amount out of the user's balance, and moves the bill
+     * to its next due date. One transaction: all of it happens, or none of it does.
      */
     public BillResponse markPaid(Long userId, Long id) {
         Bill bill = find(userId, id);
@@ -71,6 +75,10 @@ public class BillService {
         }
         LocalDate today = today();
         payments.save(new Payment(bill, today, bill.getAmount()));
+
+        // The money has left the account, so the balance goes down (it may go below zero).
+        User user = users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        user.setBalance(user.getBalance().subtract(bill.getAmount()));
 
         if (bill.getRepeatRule() == RepeatRule.NONE) {
             bill.setActive(false);
