@@ -1,5 +1,6 @@
 package com.example.billtracker.auth;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import jakarta.persistence.Column;
@@ -28,6 +29,10 @@ public class User {
     @Column(nullable = false)
     private Instant createdAt;
 
+    // The money the user says they have available right now.
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal balance = BigDecimal.ZERO;
+
     protected User() {
         // required by JPA
     }
@@ -42,4 +47,6 @@ public class User {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public Instant getCreatedAt() { return createdAt; }
+    public BigDecimal getBalance() { return balance; }
+    public void setBalance(BigDecimal balance) { this.balance = balance; }
 }
